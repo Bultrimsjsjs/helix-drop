@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1020">
+<title>HELIX DROP</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="score">0</div>
+    <div id="sub"><span id="depth">0</span> m</div>
+    <div id="best">BEST 0</div>
+    <div id="combo"></div>
+  </div>
+
+  <div id="flash"></div>
+
+  <div id="overlay">
+    <div class="card">
+      <h1>HELIX<span>DROP</span></h1>
+      <p class="hint">Sürükle &amp; döndür — boşluğu topun altına getir<br>kırmızıya dokunma</p>
+      <button id="play">BAŞLA</button>
+      <div class="mini">BEST <b id="obest">0</b></div>
+    </div>
+  </div>
+
+  <div id="gameover" class="hidden">
+    <div class="card">
+      <h2>DÜŞTÜN</h2>
+      <div class="stats">
+        <div><span id="fscore">0</span><small>PUAN</small></div>
+        <div><span id="fbest">0</span><small>REKOR</small></div>
+      </div>
+      <p id="deathmsg">kırmızıya çarptın</p>
+      <button id="again">TEKRAR</button>
+    </div>
+  </div>
+
+  <audio id="sfx" preload="none"></audio>
+  <div id="errbox"></div>
+  <script>
+    // surface any fatal error instead of a silent black screen
+    (function () {
+      const show = (msg) => {
+        const b = document.getElementById('errbox');
+        if (!b) return;
+        b.style.display = 'block';
+        b.textContent = '⚠ ' + msg;
+      };
+      window.addEventListener('error', (e) => show((e.message || 'error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno : '')));
+      window.addEventListener('unhandledrejection', (e) => show('promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)));
+    })();
+  </script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
