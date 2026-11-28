@@ -107,3 +107,12 @@ button:active { transform: scale(.96); box-shadow: 0 6px 16px rgba(88,214,255,.3
   padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word;
   border: 1px solid rgba(255,120,150,.5);
 }
+
+#mute {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
+  z-index: 30; width: 42px; height: 42px; border-radius: 12px; padding: 0;
+  font-size: 18px; font-weight: 700; color: var(--fg); line-height: 42px;
+  background: rgba(30,40,70,.55); border: 1px solid rgba(120,150,255,.2);
+  box-shadow: none; backdrop-filter: blur(4px); opacity: .85;
+}
+#mute.off { opacity: .4; }
