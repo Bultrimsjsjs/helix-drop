@@ -6,12 +6,12 @@ import * as THREE from 'three';
 const CFG = {
   R: 3.25,            // platform radius
   TH: 0.5,            // platform thickness
-  DY: 2.85,           // vertical spacing between platforms
+  DY: 2.75,           // vertical spacing between platforms
   BR: 0.44,           // ball radius
   BALL_R: 1.72,       // ball distance from tower axis
-  GRAV: 34,           // gravity (units/s^2)
-  FALL_KICK: 3.0,     // initial downward velocity when a gap opens
-  MAX_FALL: 26,       // terminal fall speed
+  GRAV: 30,           // gravity (units/s^2)
+  FALL_KICK: 4.0,     // initial downward velocity when a gap opens
+  MAX_FALL: 15,       // terminal fall speed
   ROT_SENS: 0.0125,   // radians per pixel dragged
   AHEAD: 26,          // platforms kept below the ball
   TRAIL: 22,          // trail length
@@ -85,6 +85,7 @@ class Game {
     this.buildGeometries();
     this.buildBall();
     this.buildParticles();
+    this.buildStars();
 
     this.synth = new Synth();
     this.state = 'idle';
@@ -100,6 +101,20 @@ class Game {
     window.addEventListener('resize', () => this.onResize());
     document.getElementById('play').addEventListener('click', () => this.start());
     document.getElementById('again').addEventListener('click', () => this.start());
+    // tap anywhere on an overlay to start
+    document.getElementById('overlay').addEventListener('pointerdown', (e) => { if (e.target.id !== 'play') this.start(); });
+    document.getElementById('gameover').addEventListener('pointerdown', (e) => { if (e.target.id !== 'again') this.start(); });
+    // mute toggle
+    this.muteBtn = document.getElementById('mute');
+    if (this.muteBtn) {
+      this.muteBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        this.synth.on = !this.synth.on;
+        this.muteBtn.textContent = this.synth.on ? '♪' : '∅';
+        this.muteBtn.classList.toggle('off', !this.synth.on);
+        if (this.synth.on) this.synth.resume();
+      });
+    }
     document.getElementById('obest').textContent = this.best;
     document.getElementById('best').textContent = 'BEST ' + this.best;
 
@@ -171,6 +186,28 @@ class Game {
     this.scene.add(this.points);
     this.parts = []; // {i, vx,vy,vz, life, max, r,g,b}
     for (let i = 0; i < this.pCount; i++) this.pPos[i * 3 + 1] = -999;
+  }
+
+  buildStars() {
+    const N = 520;
+    const pos = new Float32Array(N * 3);
+    const col = new Float32Array(N * 3);
+    const c = new THREE.Color();
+    for (let i = 0; i < N; i++) {
+      const r = 26 + Math.random() * 70;
+      const a = Math.random() * TWO_PI;
+      pos[i * 3] = Math.cos(a) * r;
+      pos[i * 3 + 1] = 40 - Math.random() * 460;
+      pos[i * 3 + 2] = Math.sin(a) * r;
+      c.setHSL(0.55 + Math.random() * 0.12, 0.5, 0.55 + Math.random() * 0.3);
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    this.stars = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.5, vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+    this.stars.frustumCulled = false;
+    this.scene.add(this.stars);
   }
 
   // -------------------------------------------------- platform lifecycle
@@ -409,8 +446,14 @@ class Game {
   // -------------------------------------------------- simulation
   update(dt) {
     this.time += dt;
-    // smooth rotation toward target
-    this.towerRot = lerp(this.towerRot, this.targetRot, 1 - Math.pow(0.001, dt));
+    // depth-based background
+    const bgHue = (0.62 + this.cur * 0.006) % 1;
+    this.scene.background.setHSL(bgHue, 0.42, 0.045);
+    this.scene.fog.color.copy(this.scene.background);
+    // fall speed ramps gently with depth
+    this.fallMul = 1 + Math.min(this.cur / 200, 1) * 0.6;
+    // smooth rotation toward target (snappy)
+    this.towerRot = lerp(this.towerRot, this.targetRot, 1 - Math.pow(0.00015, dt));
     this.tower.rotation.y = this.towerRot;
     const localUnderBall = norm(0 - this.towerRot);
 
@@ -421,7 +464,8 @@ class Game {
         if (s === 'GAP') { this.falling = true; this.vy = -CFG.FALL_KICK; }
       }
       if (this.falling) {
-        this.vy = Math.max(-CFG.MAX_FALL, this.vy - CFG.GRAV * dt);
+        const mul = this.fallMul;
+        this.vy = Math.max(-CFG.MAX_FALL * mul, this.vy - CFG.GRAV * dt);
         this.ballY += this.vy * dt;
         // resolve platforms reached
         let guard = 0;
@@ -500,6 +544,10 @@ class Game {
       this.showCombo(this.combo + 'x');
       this.synth.combo();
       this.bestCombo = Math.max(this.bestCombo, this.combo);
+    }
+    if (this.combo > 0 && this.combo % 6 === 0) {
+      this.score += 3; // chain bonus
+      this.showCombo(this.combo + 'x  +3');
     }
   }
 
