@@ -1,0 +1,109 @@
+:root {
+  --fg: #eaf2ff;
+  --accent: #58d6ff;
+  --danger: #ff5470;
+  --bg0: #0b1020;
+  --bg1: #131a35;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 0%, var(--bg1), var(--bg0) 70%);
+  color: var(--fg);
+  font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- HUD ---------- */
+#hud {
+  position: fixed; inset: 0; pointer-events: none;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  text-align: center;
+}
+#score {
+  font-size: clamp(46px, 15vw, 96px);
+  font-weight: 800; letter-spacing: -2px; line-height: 1;
+  text-shadow: 0 6px 24px rgba(0,0,0,.55);
+  transition: transform .12s ease;
+}
+#score.pop { transform: scale(1.18); }
+#sub { margin-top: 4px; font-size: 15px; opacity: .6; letter-spacing: 3px; font-weight: 600; }
+#best {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 14px); right: 16px;
+  font-size: 13px; font-weight: 700; letter-spacing: 2px; opacity: .45;
+}
+#combo {
+  position: fixed; top: 36%; left: 0; right: 0;
+  font-size: clamp(28px, 9vw, 54px); font-weight: 900; letter-spacing: -1px;
+  color: var(--accent); opacity: 0; transform: scale(.6);
+  text-shadow: 0 4px 20px rgba(88,214,255,.5);
+}
+#combo.show { animation: comboPop .7s ease-out; }
+@keyframes comboPop {
+  0% { opacity: 0; transform: scale(.5) translateY(10px); }
+  25% { opacity: 1; transform: scale(1.15) translateY(0); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1) translateY(-24px); }
+}
+
+/* ---------- FLASH ---------- */
+#flash {
+  position: fixed; inset: 0; pointer-events: none;
+  background: var(--danger); opacity: 0; mix-blend-mode: screen;
+  transition: opacity .1s;
+}
+#flash.on { opacity: .85; transition: none; }
+#flash.fade { opacity: 0; transition: opacity .45s ease-out; }
+
+/* ---------- OVERLAYS ---------- */
+#overlay, #gameover {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(6,9,18,.55); backdrop-filter: blur(6px);
+  z-index: 20; transition: opacity .3s;
+}
+.hidden { display: none !important; }
+
+.card {
+  text-align: center; padding: 34px 30px; border-radius: 26px;
+  background: linear-gradient(180deg, rgba(28,37,66,.92), rgba(14,19,38,.92));
+  border: 1px solid rgba(120,150,255,.18);
+  box-shadow: 0 30px 80px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  max-width: min(88vw, 380px);
+  animation: rise .35s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.96); } }
+
+h1 { font-size: clamp(30px, 9vw, 44px); font-weight: 900; letter-spacing: -1.5px; line-height: .95; }
+h1 span { display: block; color: var(--accent); }
+h2 { font-size: 30px; font-weight: 900; letter-spacing: -1px; color: var(--danger); margin-bottom: 14px; }
+.hint { margin: 18px 0 24px; font-size: 14px; line-height: 1.6; opacity: .7; }
+
+button {
+  appearance: none; border: 0; cursor: pointer;
+  font: 800 18px/1 inherit; letter-spacing: 1px; color: #06121f;
+  background: linear-gradient(180deg, #7fe3ff, var(--accent));
+  padding: 16px 44px; border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(88,214,255,.35), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: transform .1s, box-shadow .1s;
+}
+button:active { transform: scale(.96); box-shadow: 0 6px 16px rgba(88,214,255,.3); }
+
+.mini { margin-top: 18px; font-size: 13px; opacity: .5; letter-spacing: 2px; }
+
+.stats { display: flex; gap: 26px; justify-content: center; margin-bottom: 18px; }
+.stats > div { display: flex; flex-direction: column; }
+.stats span { font-size: 40px; font-weight: 900; letter-spacing: -1px; }
+.stats small { font-size: 11px; opacity: .5; letter-spacing: 2px; }
+#deathmsg { font-size: 13px; opacity: .5; margin-bottom: 22px; }
+
+#errbox {
+  display: none; position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 999;
+  background: rgba(120,10,30,.92); color: #ffd9df; font: 12px/1.4 monospace;
+  padding: 10px 12px; border-radius: 10px; white-space: pre-wrap; word-break: break-word;
+  border: 1px solid rgba(255,120,150,.5);
+}
