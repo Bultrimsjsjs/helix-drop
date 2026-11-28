@@ -99,6 +99,7 @@ class Game {
     this.bindInput();
     this.onResize();
     window.addEventListener('resize', () => this.onResize());
+    document.addEventListener('visibilitychange', () => { this.last = performance.now(); });
     document.getElementById('play').addEventListener('click', () => this.start());
     document.getElementById('again').addEventListener('click', () => this.start());
     // tap anywhere on an overlay to start
@@ -340,7 +341,7 @@ class Game {
     if (isBest) { this.best = this.score; localStorage.setItem('helixdrop_best', String(this.best)); }
     document.getElementById('fscore').textContent = this.score;
     document.getElementById('fbest').textContent = this.best;
-    document.getElementById('deathmsg').textContent = reason === 'red' ? 'kırmızıya çarptın' : 'bir yere çakıldın';
+    document.getElementById('deathmsg').textContent = isBest ? 'YENİ REKOR!  🎉' : (reason === 'red' ? 'kırmızıya çarptın' : 'çok hızlı çakıldın');
     document.getElementById('best').textContent = 'BEST ' + this.best;
     setTimeout(() => document.getElementById('gameover').classList.remove('hidden'), 620);
   }
@@ -360,6 +361,7 @@ class Game {
     el.addEventListener('pointerup', onUp);
     el.addEventListener('pointercancel', onUp);
     el.addEventListener('pointerleave', onUp);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('keydown', (e) => {
       if (this.state !== 'play') { if (e.code === 'Space' || e.code === 'Enter') this.start(); return; }
       if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.targetRot -= 0.09;
@@ -452,6 +454,8 @@ class Game {
     this.scene.fog.color.copy(this.scene.background);
     // fall speed ramps gently with depth
     this.fallMul = 1 + Math.min(this.cur / 200, 1) * 0.6;
+    // danger arcs pulse
+    this.matRed.emissiveIntensity = 0.7 + 0.4 * Math.sin(this.time * 5);
     // smooth rotation toward target (snappy)
     this.towerRot = lerp(this.towerRot, this.targetRot, 1 - Math.pow(0.00015, dt));
     this.tower.rotation.y = this.towerRot;
